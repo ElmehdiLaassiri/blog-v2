@@ -1,5 +1,5 @@
 export const SITE = {
-  website: "https://elmehdilaassiri.github.io/", // TODO: change to your Vercel/custom domain before launch
+  website: "https://elmehdilaassiri.com/",
   author: "Elmehdi Laassiri",
   profile: "https://github.com/ElmehdiLaassiri",
   desc: "Pentesting methodology and security research — HTB/PortSwigger writeups, Active Directory attacks and offensive-security notes.",
