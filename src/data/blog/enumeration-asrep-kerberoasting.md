@@ -1,6 +1,7 @@
 ---
 title: "Home Lab 1 : Enumeration / AS-REP / Kerberoasting"
-pubDatetime: 2026-12-30T00:00:00Z
+pubDatetime: 2026-11-18T00:00:00Z
+draft: true
 description: "Hello everyone , as mentioned in the previous homelab, we will be continuing the attack series ,the idea is simple , we will have few attacks or…"
 category: "Active Directory Pentesting"
 tags:
