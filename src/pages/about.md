@@ -17,8 +17,8 @@ You'll find a mix of posts across a mix of categories — some on **Web Hacking*
 
 **Double Degree in Cybersecurity & Networks**
 
-- 🇫🇷 **INSA Centre-Val de Loire** — Cybersecurity Engineering *(2024 – Present)*
-- 🇲🇦 **ENSA Kénitra** — Networks & Telecommunications Engineering *(2020 – Present)*
+- 🇫🇷 **INSA Centre-Val de Loire** — Cybersecurity Engineering *(2024 – 2026)*
+- 🇲🇦 **ENSA Kénitra** — Networks & Telecommunications Engineering *(2020 – 2026)*
 
 ## 🏅 Certifications & Labs
 
