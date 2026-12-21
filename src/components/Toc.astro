@@ -1,0 +1,33 @@
+---
+import type { MarkdownHeading } from "astro";
+
+type Props = { headings: MarkdownHeading[]; hideHeading?: boolean };
+const { headings, hideHeading = false } = Astro.props;
+
+// Only show h2 and h3 in the table of contents
+const toc = headings.filter(h => h.depth === 2 || h.depth === 3);
+---
+
+{
+  toc.length > 0 && (
+    <nav aria-label="Table of contents" class="text-sm">
+      {!hideHeading && (
+        <h2 class="mb-3 text-xs font-semibold tracking-wide uppercase opacity-70">
+          On this page
+        </h2>
+      )}
+      <ul class="space-y-1 border-s border-border">
+        {toc.map(h => (
+          <li class:list={[h.depth === 3 ? "ps-6" : "ps-3"]}>
+            <a
+              href={`#${h.slug}`}
+              class="block py-0.5 leading-snug opacity-80 hover:text-accent hover:opacity-100"
+            >
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}

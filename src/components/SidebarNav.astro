@@ -1,0 +1,80 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getCollection } from "astro:content";
+import getSortedPosts from "@/utils/getSortedPosts";
+import { getPath } from "@/utils/getPath";
+import { slugifyStr } from "@/utils/slugify";
+
+type Props = { currentId?: string };
+const { currentId } = Astro.props;
+
+const posts = await getCollection("blog");
+const sorted = getSortedPosts(posts);
+
+// Group posts by their category (keeps newest-first order within each group)
+const groupsMap = new Map<string, CollectionEntry<"blog">[]>();
+for (const post of sorted) {
+  const cat = post.data.category || "others";
+  if (!groupsMap.has(cat)) groupsMap.set(cat, []);
+  groupsMap.get(cat)!.push(post);
+}
+
+const groups = [...groupsMap.entries()]
+  .map(([name, items]) => ({ name, slug: slugifyStr(name), items }))
+  .sort((a, b) => a.name.localeCompare(b.name));
+
+const totalCount = sorted.length;
+---
+
+<nav aria-label="Posts navigation" class="text-sm">
+  <a
+    href="/posts"
+    class="mb-4 flex items-baseline justify-between font-semibold hover:text-accent"
+  >
+    <span>All Posts</span>
+    <span class="rounded bg-muted px-1.5 py-0.5 text-xs font-normal"
+      >{totalCount}</span
+    >
+  </a>
+  <ul class="space-y-1">
+    {
+      groups.map(group => {
+        const containsCurrent = group.items.some(p => p.id === currentId);
+        return (
+          <li>
+            <details open={containsCurrent}>
+              <summary class="flex cursor-pointer list-none items-center justify-between rounded px-1 py-1 font-medium hover:text-accent">
+                <span>{group.name}</span>
+                <span class="text-xs opacity-60">{group.items.length}</span>
+              </summary>
+              <ul class="mt-1 ms-1 space-y-1 border-s border-border ps-3">
+                {group.items.map(p => (
+                  <li>
+                    <a
+                      href={getPath(p.id, p.filePath)}
+                      class:list={[
+                        "block rounded py-0.5 leading-snug hover:text-accent",
+                        p.id === currentId
+                          ? "font-semibold text-accent"
+                          : "opacity-80",
+                      ]}
+                    >
+                      {p.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </li>
+        );
+      })
+    }
+  </ul>
+</nav>
+
+<style>
+  /* Hide default disclosure triangle for a cleaner look */
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>
