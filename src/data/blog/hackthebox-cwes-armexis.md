@@ -2,7 +2,7 @@
 title: "Hack The Box Armexis Walkthrough"
 pubDatetime: 2026-08-06T12:00:00Z
 description: "In the depths of the Frontier, Armaxis powers the enemy’s dominance, dispatching weapons to crush rebellion. Fortified and hidden, it controls vital…"
-category: "CWES Preparation Path"
+category: "Random_Stuff hh"
 tags:
   - "CWES Preparation Path"
   - "CWES Preparation"
