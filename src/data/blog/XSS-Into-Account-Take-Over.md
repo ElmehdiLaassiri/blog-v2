@@ -1,6 +1,6 @@
 ---
 title: "XSS into Account Takeover "
-pubDatetime: 2026-12-25T00:00:00Z
+pubDatetime: 2026-12-23T00:00:00Z
 description: "XSS into Account Take Over"
 category: "Web Attacks"
 tags:
