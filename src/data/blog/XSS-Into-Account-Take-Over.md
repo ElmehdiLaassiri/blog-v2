@@ -1,7 +1,7 @@
 ---
 title: "XSS into Account Takeover "
 pubDatetime: 2026-12-23T00:00:00Z
-description: "XSS into Account Take Over"
+description: "From a reflected XSS to a full account takeover: slipping past a <script> filter with an event handler, exfiltrating a non-HttpOnly session cookie to Burp Collaborator through a VPS hosted payload, then replaying it to hijack the victim's account."
 category: "Web Attacks"
 tags:
   - "XSS" 
@@ -15,16 +15,6 @@ tags:
 Hello everyone, this blog is a POC for how we can take over an account from a simple XSS, for this one, i created a custom app, where we can test this . 
 
 First we'll start by briefly explaining what an XSS is , and what are the pre requisites that are needed to go from a simple XSS into a full ATO. 
-
-The demo app is pretty simple, first we got a login page : 
-
-<img width="1103" height="598" alt="image" src="https://github.com/user-attachments/assets/bf0182a9-e472-4f59-961e-a98f33133666" />
-
-Once logged in : 
-
-<img width="1904" height="425" alt="image" src="https://github.com/user-attachments/assets/13ff73c1-dc25-4c06-b1de-49585e0c6783" />
-
-We see that it's just an app to take personal notes. 
 
 
 ## What is an XSS ? 
@@ -64,6 +54,7 @@ The reason we go through a VPS instead of pointing everything straight at Collab
 
 - We're limited in how many characters we can inject there, and a full cookie-stealing script just won't fit in the URL. So instead we inject a tiny loader —> it pulls a script from our VPS —> the VPS is what hosts the real logic in steal.js. That script reads document.cookie and beacons it out to our Burp Collaborator, which is just our out-of-band catcher : the cookie shows up there inside the request, we URL-decode it, and replay it to log in as the other account.
 
+<img width="971" height="356" alt="image" src="https://github.com/user-attachments/assets/5cd74637-847f-43ca-a637-a9d1e24f7181" />
 
 ## The Lab (Notely) :
 
