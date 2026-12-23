@@ -5,7 +5,7 @@ title: "About"
 
 <img src="/picture.jpg" alt="Elmehdi Laassiri" style="width:160px;height:160px;object-fit:cover;border-radius:9999px;margin:1.5rem auto;" />
 
-Hello, I'm **Elmehdi** — a cybersecurity engineer / pentester, passionate about offensive security.
+Hello, I'm **Elmehdi** a cybersecurity engineer / pentester, passionate about offensive security.
 
 I specialize in **Web, Mobile, and API pentesting**, as well as **Active Directory**.
 
