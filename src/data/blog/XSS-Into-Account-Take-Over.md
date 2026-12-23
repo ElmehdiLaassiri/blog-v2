@@ -191,7 +191,7 @@ We don't need the browser to fetch the file, we need it to run it. And the thing
     the page.
   - The browser sees a script tag --> it loads AND executes steal.js.
 
-Now if we go back to our VPS, we'll see a 302 along with the 200 this time : 
+Now if we go back to our VPS : 
 
 <img width="1332" height="290" alt="image" src="https://github.com/user-attachments/assets/f4f9a9bf-6e1f-4ff1-af84-694f1083317e" />
 
@@ -235,7 +235,7 @@ That was all for this demo, we went from a simple reflected XSS to a Full Accoun
 
 Everything we just did hangs off two bugs : the search reflects our input unescaped, and the session cookie is readable from JS. Fix either one and the whole chain falls apart.
 
-- Encode the output (the real fix) : the search term should be HTML-encoded before it's put back in the page --> < becomes &lt;, " becomes &quot;, and so on. Do that and our `<img onerror>` is just printed as harmless text, never parsed as a tag. This is the one that actually kills the XSS.
+- Encode the output (the real fix) : the search term should be HTML-encoded before it's put back in the page --> < becomes `&lt;`, " becomes `&quot;`, and so on. Do that and our `<img onerror>` is just printed as harmless text, never parsed as a tag. This is the one that actually kills the XSS.
 
 - Stop blacklisting tags : stripping `<script>` felt like a fix, but we walked right around it with an event handler. Blacklists are always whack-a-mole -> encode on output instead of trying to guess every bad tag.
 
