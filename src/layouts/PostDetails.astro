@@ -39,6 +39,9 @@ const {
 
 const { Content, headings } = await render(post);
 
+// Headings shown in the table of contents (h2–h4)
+const tocHeadings = headings.filter(h => h.depth >= 2 && h.depth <= 4);
+
 let ogImageUrl: string | undefined;
 
 // Determine OG image source
@@ -121,7 +124,7 @@ const nextPost =
       <EditPost {hideEditPost} {post} class="max-sm:hidden" />
     </div>
     {
-      headings.filter(h => h.depth === 2 || h.depth === 3).length > 0 && (
+      tocHeadings.length > 0 && (
         <details class="mt-6 rounded-lg border border-border p-3 lg:hidden">
           <summary class="cursor-pointer font-semibold">
             Table of contents
@@ -311,6 +314,113 @@ const nextPost =
     }
   }
   attachCopyButtons();
+
+  /** Table of contents: collapsible sub-sections + scroll-spy */
+  function initToc() {
+    const navs = Array.from(document.querySelectorAll("nav.toc"));
+    if (navs.length === 0) return;
+
+    const subOf = li =>
+      li ? li.querySelector(":scope > ul.toc-sub") : null;
+    const toggleOf = li =>
+      li ? li.querySelector(":scope > .toc-row > button.toc-toggle") : null;
+
+    function openSub(sub) {
+      if (!sub) return;
+      sub.classList.remove("hidden");
+      const btn = toggleOf(sub.closest("li"));
+      if (btn) btn.setAttribute("aria-expanded", "true");
+    }
+    function closeSub(sub) {
+      if (!sub) return;
+      sub.classList.add("hidden");
+      const btn = toggleOf(sub.closest("li"));
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    }
+
+    // Manual expand/collapse
+    navs.forEach(nav => {
+      nav.querySelectorAll("button.toc-toggle").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sub = subOf(btn.closest("li"));
+          if (!sub) return;
+          if (sub.classList.contains("hidden")) openSub(sub);
+          else closeSub(sub);
+        });
+      });
+    });
+
+    // Scroll-spy: highlight current heading and auto-reveal its branch
+    const links = Array.from(document.querySelectorAll("nav.toc a.toc-link"));
+    const bySlug = new Map();
+    links.forEach(a => {
+      const slug = a.dataset.slug;
+      if (!slug) return;
+      if (!bySlug.has(slug)) bySlug.set(slug, []);
+      bySlug.get(slug).push(a);
+    });
+
+    const headingEls = Array.from(
+      document.querySelectorAll("#article h2[id], #article h3[id], #article h4[id]")
+    );
+    if (headingEls.length === 0) return;
+
+    const autoOpened = new Set();
+    let activeSlug = null;
+
+    const ancestorsOf = link => {
+      const subs = [];
+      let li = link.closest("li");
+      while (li) {
+        const ul = li.parentElement;
+        if (ul && ul.classList.contains("toc-sub")) {
+          subs.push(ul);
+          li = ul.closest("li");
+        } else {
+          li = null;
+        }
+      }
+      return subs;
+    };
+
+    function setActive(slug) {
+      if (slug === activeSlug) return;
+      activeSlug = slug;
+
+      links.forEach(a => a.classList.remove("toc-active"));
+
+      const keep = new Set();
+      (bySlug.get(slug) || []).forEach(a => {
+        a.classList.add("toc-active");
+        ancestorsOf(a).forEach(ul => {
+          openSub(ul);
+          autoOpened.add(ul);
+          keep.add(ul);
+        });
+      });
+
+      // Collapse branches we auto-opened earlier but no longer need
+      autoOpened.forEach(ul => {
+        if (!keep.has(ul)) {
+          closeSub(ul);
+          autoOpened.delete(ul);
+        }
+      });
+    }
+
+    function onScroll() {
+      let current = headingEls[0];
+      for (const h of headingEls) {
+        if (h.getBoundingClientRect().top <= 120) current = h;
+        else break;
+      }
+      if (current) setActive(current.id);
+    }
+
+    document.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+  initToc();
 
   /* Go to page start after page swap */
   document.addEventListener("astro:after-swap", () =>

@@ -1,0 +1,75 @@
+---
+import type { TocNode } from "@/utils/tocTree";
+import Self from "./TocList.astro";
+
+type Props = { nodes: TocNode[]; level?: number };
+const { nodes, level = 0 } = Astro.props;
+
+const isRoot = level === 0;
+---
+
+<ul
+  class:list={[
+    "toc-list",
+    isRoot ? "toc-root space-y-1 border-s border-border" : "toc-sub ps-3",
+    { hidden: !isRoot },
+  ]}
+>
+  {
+    nodes.map(node => (
+      <li class="toc-item">
+        <div class="toc-row flex items-start">
+          {node.children.length > 0 ? (
+            <button
+              type="button"
+              class="toc-toggle mt-0.5 flex-none rounded p-0.5 opacity-70 hover:text-accent hover:opacity-100"
+              aria-expanded="false"
+              aria-label="Toggle sub-sections"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </button>
+          ) : (
+            <span class="flex-none ps-[14px]" aria-hidden="true" />
+          )}
+          <a
+            href={`#${node.heading.slug}`}
+            data-slug={node.heading.slug}
+            class="toc-link ms-1 block py-0.5 leading-snug opacity-80 hover:text-accent hover:opacity-100"
+          >
+            {node.heading.text}
+          </a>
+        </div>
+        {node.children.length > 0 && (
+          <Self nodes={node.children} level={level + 1} />
+        )}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .toc-toggle svg {
+    transition: transform 0.15s ease;
+  }
+  .toc-toggle[aria-expanded="true"] svg {
+    transform: rotate(90deg);
+  }
+  .toc-link.toc-active {
+    color: var(--accent);
+    font-weight: 600;
+    opacity: 1;
+  }
+</style>
